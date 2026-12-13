@@ -472,7 +472,16 @@ fun ShizukuBanner(state: Shell.State) {
             if (state == Shell.State.NO_PERMISSION) {
                 ActionButton("Grant", true, Modifier.focusRequester(buttonFocus)) { Shizuku.requestPermission(1) }
             } else {
-                ActionButton("Open Shizuku", true, Modifier.focusRequester(buttonFocus)) {
+                // Step 1: turn on Wireless debugging. Step 2: start Shizuku.
+                ActionButton("Developer options", true, Modifier.focusRequester(buttonFocus)) {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }
+                }
+                ActionButton("Open Shizuku", true) {
                     val pm = context.packageManager
                     val intent = pm.getLeanbackLaunchIntentForPackage(SHIZUKU_PACKAGE)
                         ?: pm.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
