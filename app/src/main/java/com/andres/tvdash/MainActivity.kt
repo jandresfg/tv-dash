@@ -457,9 +457,13 @@ fun ShizukuBanner(state: Shell.State) {
     LaunchedEffect(state) { delay(100); runCatching { buttonFocus.requestFocus() } }
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF3E2723))) {
         Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            val onEthernet = remember(state) { isOnEthernet(context) }
             Text(
-                when (state) {
-                    Shell.State.NOT_RUNNING -> "Shizuku isn't running, so actions are off. Switch to Wi-Fi, turn on " +
+                when {
+                    state == Shell.State.NOT_RUNNING && onEthernet -> "Shizuku isn't running, so actions are off. Unplug the " +
+                        "Ethernet cable first: Shizuku starts through Wireless debugging, which only works on Wi-Fi. " +
+                        "Then turn on Wireless debugging and start it in the Shizuku app. Plug the cable back in afterwards."
+                    state == Shell.State.NOT_RUNNING -> "Shizuku isn't running, so actions are off. Turn on " +
                         "Wireless debugging, then start it in the Shizuku app, or run chromecast-shizuku on the Mac."
                     else -> "TV Dash needs permission to use Shizuku."
                 },
@@ -477,6 +481,13 @@ fun ShizukuBanner(state: Shell.State) {
             }
         }
     }
+}
+
+/** True when the active network is Ethernet; Wireless debugging turns itself off then. */
+private fun isOnEthernet(context: android.content.Context): Boolean {
+    val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+    val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+    return caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
 }
 
 private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
