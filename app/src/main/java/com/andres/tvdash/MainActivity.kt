@@ -451,18 +451,32 @@ fun ActionButton(label: String, enabled: Boolean, modifier: Modifier = Modifier,
 
 @Composable
 fun ShizukuBanner(state: Shell.State) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val buttonFocus = remember { FocusRequester() }
+    // The action buttons are disabled, so give focus to the banner's button.
+    LaunchedEffect(state) { delay(100); runCatching { buttonFocus.requestFocus() } }
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF3E2723))) {
-        Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 when (state) {
-                    Shell.State.NOT_RUNNING -> "Shizuku isn't running, so actions are off. Start it from the Shizuku app (needs Wi-Fi) or with adb."
+                    Shell.State.NOT_RUNNING -> "Shizuku isn't running, so actions are off. Switch to Wi-Fi, turn on " +
+                        "Wireless debugging, then start it in the Shizuku app, or run chromecast-shizuku on the Mac."
                     else -> "TV Dash needs permission to use Shizuku."
                 },
                 color = Color.White, fontSize = 18.sp, modifier = Modifier.weight(1f),
             )
             if (state == Shell.State.NO_PERMISSION) {
-                Button(onClick = { Shizuku.requestPermission(1) }) { Text("Grant") }
+                ActionButton("Grant", true, Modifier.focusRequester(buttonFocus)) { Shizuku.requestPermission(1) }
+            } else {
+                ActionButton("Open Shizuku", true, Modifier.focusRequester(buttonFocus)) {
+                    val pm = context.packageManager
+                    val intent = pm.getLeanbackLaunchIntentForPackage(SHIZUKU_PACKAGE)
+                        ?: pm.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
+                    if (intent != null) context.startActivity(intent)
+                }
             }
         }
     }
 }
+
+private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
