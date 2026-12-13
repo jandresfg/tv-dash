@@ -462,10 +462,10 @@ fun ShizukuBanner(state: Shell.State) {
                 when {
                     state == Shell.State.NOT_RUNNING && onEthernet -> "Shizuku isn't running, so actions are off. " +
                         "Unplug the Ethernet cable first: Shizuku starts through Wireless debugging, which only works " +
-                        "on Wi-Fi. Then turn on Wireless debugging in Developer options and start Shizuku in its app. " +
+                        "on Wi-Fi. Then turn on Wireless debugging in Developer options and press Start Shizuku. " +
                         "Plug the cable back in afterwards.$FROM_COMPUTER"
                     state == Shell.State.NOT_RUNNING -> "Shizuku isn't running, so actions are off. Turn on " +
-                        "Wireless debugging in Developer options, then start Shizuku in its app.$FROM_COMPUTER"
+                        "Wireless debugging in Developer options, then press Start Shizuku.$FROM_COMPUTER"
                     else -> "TV Dash needs permission to use Shizuku."
                 },
                 color = Color.White, fontSize = 18.sp, modifier = Modifier.weight(1f),
@@ -482,12 +482,7 @@ fun ShizukuBanner(state: Shell.State) {
                         )
                     }
                 }
-                ActionButton("Open Shizuku", true) {
-                    val pm = context.packageManager
-                    val intent = pm.getLeanbackLaunchIntentForPackage(SHIZUKU_PACKAGE)
-                        ?: pm.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
-                    if (intent != null) context.startActivity(intent)
-                }
+                ActionButton("Start Shizuku", true) { ShizukuStarterService.startShizuku(context) }
             }
         }
     }
@@ -501,8 +496,7 @@ private fun isOnEthernet(context: android.content.Context): Boolean {
 }
 
 /** The other way to start Shizuku, instead of the Shizuku app. */
-private const val FROM_COMPUTER = "\n\nOr, instead of the Shizuku app: from a computer with adb on the same network, " +
+private const val FROM_COMPUTER = "\n\nOr, from a computer with adb on the same network, " +
     "run scripts/start-shizuku.sh from github.com/jandresfg/tv-dash. It also keeps adb reachable over Ethernet " +
     "until the next reboot."
 
-private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
